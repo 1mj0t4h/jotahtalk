@@ -20,6 +20,7 @@ claude = ["anthropic>=1.0"]
 vosk = ["vosk>=0.3.45"]
 whisper = ["faster-whisper>=1.0"]
 piper = ["piper-tts>=1.2"]
+system-voice = ["pyttsx3>=2.90"]
 openai = ["openai>=1.40"]
 dev = ["pytest>=8"]
 

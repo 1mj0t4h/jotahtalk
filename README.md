@@ -41,6 +41,17 @@ ollama pull llama3.2
 cp config.example.yaml config.yaml
 ```
 
+### En Windows
+
+```powershell
+git clone https://github.com/1mj0t4h/jotahtalk; cd jotahtalk
+py -m venv .venv; .venv\Scripts\activate
+pip install -e ".[audio,vosk,system-voice]"
+copy config.example.yaml config.yaml   # pon tts.backend: system y tts.voice: spanish
+```
+
+El audio sale por el dispositivo de salida predeterminado de Windows, así que funciona igual con parlantes Bluetooth.
+
 ## Uso
 
 ```bash
@@ -61,7 +72,7 @@ Todo está en `config.yaml` (ver [`config.example.yaml`](config.example.yaml)). 
 |---|---|---|
 | `brain.backend` | `ollama`, `anthropic`, `echo` | Ollama local (puede estar en otra máquina de la red) o Claude (`pip install -e ".[claude]"` y `ANTHROPIC_API_KEY`) |
 | `stt.backend` | `vosk`, `faster_whisper`, `openai` | Vosk es el más ligero; Whisper es más preciso |
-| `tts.backend` | `espeak`, `piper`, `openai` | espeak es sintético y diminuto; piper suena natural y es offline |
+| `tts.backend` | `espeak`, `system`, `piper`, `openai` | espeak es sintético y diminuto; `system` usa las voces del sistema operativo (`pip install -e ".[system-voice]"`); piper suena natural y es offline |
 | `audio.input` / `audio.output` | `sounddevice`, `alsa` | `alsa` usa `arecord`/`aplay`, sin dependencias de Python |
 | `listen.mode` | `vad`, `push` | manos libres o Enter para hablar |
 | `listen.wake_word` | texto o `null` | responde solo cuando lo llaman |

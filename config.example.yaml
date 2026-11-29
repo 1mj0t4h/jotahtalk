@@ -27,8 +27,8 @@ stt:
   model_path: models/vosk-model-small-es-0.42
 
 tts:
-  backend: espeak           # espeak (offline) | piper (offline) | openai (nube)
-  voice: es                 # voz de espeak-ng
+  backend: espeak           # espeak (offline) | system (voces del sistema operativo) | piper (offline) | openai (nube)
+  voice: es                 # voz de espeak-ng, o parte del nombre de una voz del sistema (p.ej. "spanish", "Sabina")
   speed: 160
   pitch: 50
   piper_model: models/es_ES-davefx-medium.onnx
@@ -37,7 +37,7 @@ audio:
   input: sounddevice        # sounddevice | alsa (usa arecord/aplay)
   output: sounddevice
   input_device: null        # nombre o índice; ver: jotahtalk --list-devices
-  output_device: null
+  output_device: null       # cualquier salida del sistema sirve, incluido un parlante Bluetooth
   sample_rate: 16000
   volume: 1.0
 

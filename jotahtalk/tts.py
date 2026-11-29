@@ -31,11 +31,21 @@ def read_wav(data: bytes) -> tuple[np.ndarray, int]:
     return samples, rate
 
 
+_WINDOWS_ESPEAK = (
+    r"C:\Program Files\eSpeak NG\espeak-ng.exe",
+    r"C:\Program Files (x86)\eSpeak NG\espeak-ng.exe",
+)
+
+
 class EspeakSynthesizer:
     """Synthetic-sounding but tiny and fully offline (espeak-ng)."""
 
     def __init__(self, voice: str, speed: int, pitch: int):
-        self._bin = shutil.which("espeak-ng") or shutil.which("espeak")
+        self._bin = (
+            shutil.which("espeak-ng")
+            or shutil.which("espeak")
+            or next((p for p in _WINDOWS_ESPEAK if Path(p).exists()), None)
+        )
         if not self._bin:
             raise RuntimeError("espeak-ng is not installed (apt install espeak-ng)")
         self.voice, self.speed, self.pitch = voice, speed, pitch
@@ -47,6 +57,30 @@ class EspeakSynthesizer:
             check=True,
         )
         return read_wav(out.stdout)
+
+
+class SystemSynthesizer:
+    """The operating system's own voices (SAPI on Windows, NSSpeech on macOS, espeak on Linux)."""
+
+    def __init__(self, voice: str | None, speed: int):
+        import pyttsx3
+
+        self._engine = pyttsx3.init()
+        self._engine.setProperty("rate", speed)
+        if voice:
+            wanted = voice.lower()
+            for v in self._engine.getProperty("voices"):
+                langs = " ".join(str(x) for x in (getattr(v, "languages", None) or []))
+                if wanted in f"{v.id} {v.name} {langs}".lower():
+                    self._engine.setProperty("voice", v.id)
+                    break
+
+    def synthesize(self, text: str) -> tuple[np.ndarray, int]:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "out.wav"
+            self._engine.save_to_file(text, str(path))
+            self._engine.runAndWait()
+            return read_wav(path.read_bytes())
 
 
 class PiperSynthesizer:
@@ -91,6 +125,8 @@ def make_synthesizer(cfg: dict) -> Synthesizer:
     kind = t["backend"]
     if kind == "espeak":
         return EspeakSynthesizer(t["voice"], t["speed"], t["pitch"])
+    if kind == "system":
+        return SystemSynthesizer(t["voice"], t["speed"])
     if kind == "piper":
         return PiperSynthesizer(t["piper_model"])
     if kind == "openai":

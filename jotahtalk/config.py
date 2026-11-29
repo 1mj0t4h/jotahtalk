@@ -38,7 +38,7 @@ DEFAULTS: dict[str, Any] = {
         "openai_model": "whisper-1",
     },
     "tts": {
-        "backend": "espeak",  # espeak | piper | openai
+        "backend": "espeak",  # espeak | system | piper | openai
         "voice": "es",
         "speed": 160,
         "pitch": 50,
