@@ -27,7 +27,7 @@ git clone https://github.com/1mj0t4h/jotahtalk && cd jotahtalk
 python -m venv .venv && . .venv/bin/activate
 pip install -e ".[audio,vosk]"
 
-# Voz offline sencilla (Debian/Ubuntu/Raspberry Pi OS)
+# Voz offline sencilla (Debian/Ubuntu)
 sudo apt install espeak-ng libportaudio2
 
 # Modelo de reconocimiento de voz en español (~40 MB)
@@ -59,7 +59,7 @@ Todo está en `config.yaml` (ver [`config.example.yaml`](config.example.yaml)). 
 |---|---|---|
 | `brain.backend` | `anthropic`, `echo` | Claude, con `effort: low` para respuestas rápidas |
 | `stt.backend` | `vosk`, `faster_whisper`, `openai` | Vosk es el más ligero; Whisper es más preciso |
-| `tts.backend` | `espeak`, `piper`, `openai` | espeak es robótico y diminuto; piper suena natural y es offline |
+| `tts.backend` | `espeak`, `piper`, `openai` | espeak es sintético y diminuto; piper suena natural y es offline |
 | `audio.input` / `audio.output` | `sounddevice`, `alsa` | `alsa` usa `arecord`/`aplay`, sin dependencias de Python |
 | `listen.mode` | `vad`, `push` | manos libres o Enter para hablar |
 | `listen.wake_word` | texto o `null` | responde solo cuando lo llaman |

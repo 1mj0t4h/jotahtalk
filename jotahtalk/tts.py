@@ -32,7 +32,7 @@ def read_wav(data: bytes) -> tuple[np.ndarray, int]:
 
 
 class EspeakSynthesizer:
-    """Robotic but tiny and fully offline (espeak-ng)."""
+    """Synthetic-sounding but tiny and fully offline (espeak-ng)."""
 
     def __init__(self, voice: str, speed: int, pitch: int):
         self._bin = shutil.which("espeak-ng") or shutil.which("espeak")
