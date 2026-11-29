@@ -12,11 +12,11 @@ license = { text = "MIT" }
 dependencies = [
     "numpy>=1.24",
     "pyyaml>=6",
-    "anthropic>=1.0",
 ]
 
 [project.optional-dependencies]
 audio = ["sounddevice>=0.4"]
+claude = ["anthropic>=1.0"]
 vosk = ["vosk>=0.3.45"]
 whisper = ["faster-whisper>=1.0"]
 piper = ["piper-tts>=1.2"]

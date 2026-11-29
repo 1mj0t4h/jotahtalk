@@ -23,7 +23,9 @@ DEFAULTS: dict[str, Any] = {
         "max_history_turns": 8,
     },
     "brain": {
-        "backend": "anthropic",  # anthropic | echo
+        "backend": "ollama",  # ollama | anthropic | echo
+        "ollama_url": "http://localhost:11434",
+        "ollama_model": "llama3.2",
         "model": "claude-opus-5-5",
         "effort": "low",
         "max_tokens": 1024,

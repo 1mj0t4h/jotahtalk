@@ -12,7 +12,7 @@ micrófono ─► detección de voz ─► voz a texto ─► cerebro (LLM) ─�
 
 1. **Escuchar**: calibra el ruido de fondo y detecta cuándo empiezas y terminas de hablar (o modo *push-to-talk* con Enter).
 2. **Entender**: transcribe tu voz a texto (offline con Vosk o faster-whisper, o en la nube).
-3. **Pensar**: Claude responde en el papel del objeto, con frases cortas pensadas para ser dichas en voz alta y memoria de los últimos turnos.
+3. **Pensar**: un modelo de lenguaje (local con Ollama, o Claude en la nube) responde en el papel del objeto, con frases cortas pensadas para ser dichas en voz alta y memoria de los últimos turnos.
 4. **Hablar**: la respuesta se va diciendo frase por frase mientras se genera, así el objeto empieza a hablar antes de terminar de pensar.
 5. **Avisar**: en cada cambio de estado (`idle`, `listening`, `thinking`, `speaking`) puede ejecutar un comando tuyo, para que el objeto "reaccione" físicamente.
 
@@ -35,7 +35,9 @@ mkdir -p models && cd models
 wget https://alphacephei.com/vosk/models/vosk-model-small-es-0.42.zip && unzip vosk-model-small-es-0.42.zip
 cd ..
 
-export ANTHROPIC_API_KEY=sk-ant-...
+# Cerebro local: instala Ollama (https://ollama.com) y descarga un modelo
+ollama pull llama3.2
+
 cp config.example.yaml config.yaml
 ```
 
@@ -57,7 +59,7 @@ Todo está en `config.yaml` (ver [`config.example.yaml`](config.example.yaml)). 
 
 | Pieza | Opciones | Notas |
 |---|---|---|
-| `brain.backend` | `anthropic`, `echo` | Claude, con `effort: low` para respuestas rápidas |
+| `brain.backend` | `ollama`, `anthropic`, `echo` | Ollama local (puede estar en otra máquina de la red) o Claude (`pip install -e ".[claude]"` y `ANTHROPIC_API_KEY`) |
 | `stt.backend` | `vosk`, `faster_whisper`, `openai` | Vosk es el más ligero; Whisper es más preciso |
 | `tts.backend` | `espeak`, `piper`, `openai` | espeak es sintético y diminuto; piper suena natural y es offline |
 | `audio.input` / `audio.output` | `sounddevice`, `alsa` | `alsa` usa `arecord`/`aplay`, sin dependencias de Python |
@@ -92,7 +94,6 @@ After=network-online.target sound.target
 
 [Service]
 WorkingDirectory=/home/pi/jotahtalk
-Environment=ANTHROPIC_API_KEY=sk-ant-...
 ExecStart=/home/pi/jotahtalk/.venv/bin/jotahtalk -c config.yaml
 Restart=always
 

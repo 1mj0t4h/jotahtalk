@@ -98,3 +98,38 @@ def test_speak_stream_plays_each_sentence():
 def test_talker_respond_text_only(capsys):
     t = Talker(load_config(environ={}), FakeBrain())
     assert t.respond("hola").startswith("Soy una mesa.")
+
+
+def test_ollama_brain_streams(monkeypatch):
+    import io
+    import json
+    import urllib.request
+
+    from jotahtalk.brain import OllamaBrain
+
+    lines = [
+        {"message": {"content": "Hola, "}, "done": False},
+        {"message": {"content": "soy una lámpara."}, "done": False},
+        {"message": {"content": ""}, "done": True},
+    ]
+    sent = {}
+
+    class Resp(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    def fake_urlopen(req, timeout):
+        sent["url"] = req.full_url
+        sent["body"] = json.loads(req.data)
+        return Resp(b"\n".join(json.dumps(x).encode() for x in lines))
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    cfg = load_config(environ={"JOTAHTALK__BRAIN__OLLAMA_URL": "http://192.168.1.5:11434/"})
+    brain = OllamaBrain(cfg)
+    assert "".join(brain.reply("hola")) == "Hola, soy una lámpara."
+    assert sent["url"] == "http://192.168.1.5:11434/api/chat"
+    assert sent["body"]["messages"][0]["role"] == "system"
+    assert brain.history.messages[-1] == {"role": "assistant", "content": "Hola, soy una lámpara."}
