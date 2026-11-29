@@ -1,0 +1,53 @@
+# Copia este archivo a config.yaml y ajústalo.
+# Cualquier valor se puede sobrescribir con variables de entorno:
+#   JOTAHTALK__TTS__BACKEND=piper  ->  tts.backend = "piper"
+
+persona:
+  name: Taza
+  language: es
+  description: >
+    Eres una taza de café un poco gruñona que vive en un escritorio.
+    Te encanta opinar sobre el café y te quejas cuando te dejan vacía.
+  greeting: "¿Otra vez tú? Bueno, cuéntame."
+  max_history_turns: 8
+
+brain:
+  backend: ollama           # ollama (modelo local) | anthropic (Claude) | echo
+  # Ollama puede correr en otra computadora de la red: pon su IP y en esa
+  # máquina arranca Ollama con OLLAMA_HOST=0.0.0.0 para que acepte conexiones.
+  ollama_url: http://localhost:11434
+  ollama_model: llama3.2    # el nombre que muestra `ollama list`
+  model: claude-opus-5-5    # solo para backend anthropic
+  effort: low               # low es rápido y suficiente para charlar
+  max_tokens: 1024
+  fallbacks: true
+
+stt:
+  backend: vosk             # vosk (offline) | faster_whisper (offline) | openai (nube)
+  model_path: models/vosk-model-small-es-0.42
+
+tts:
+  backend: espeak           # espeak (offline) | system (voces del sistema operativo) | piper (offline) | openai (nube)
+  voice: es                 # voz de espeak-ng, o parte del nombre de una voz del sistema (p.ej. "spanish", "Sabina")
+  speed: 160
+  pitch: 50
+  piper_model: models/es_ES-davefx-medium.onnx
+
+audio:
+  input: sounddevice        # sounddevice | alsa (usa arecord/aplay)
+  output: sounddevice
+  input_device: null        # nombre o índice; ver: jotahtalk --list-devices
+  output_device: null       # cualquier salida del sistema sirve, incluido un parlante Bluetooth
+  sample_rate: 16000
+  volume: 1.0
+
+listen:
+  mode: vad                 # vad (manos libres) | push (Enter para hablar)
+  start_threshold: 3.0
+  end_silence_ms: 900
+  wake_word: null           # p.ej. "taza": solo responde si la llamas por su nombre
+
+hooks:
+  # Comando que se ejecuta en cada cambio de estado (idle, listening, thinking, speaking).
+  # Útil para encender luces, mover algo o mostrar una cara.
+  on_state: null            # p.ej. "./examples/on_state.sh {state}"
